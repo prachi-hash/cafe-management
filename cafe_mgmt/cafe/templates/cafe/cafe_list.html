@@ -1,0 +1,81 @@
+{% extends "cafe/base.html" %}
+{% block title %}Velvet Roast Cafe{% endblock %}
+
+{% block content %}
+<style>
+  header { background: #1b3b2b; color: #fff; padding: 24px 16px; text-align: center; }
+  header h1 { margin: 0 0 4px; font-size: 28px; }
+  header p { margin: 0; opacity: 0.85; }
+
+  .add-form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  input, select, button { padding: 8px 10px; border: 1px solid #c5d6cc; border-radius: 6px; font-size: 14px; }
+  input[name="name"] { flex: 1 1 180px; }
+  input[name="price"] { width: 100px; }
+  input[name="description"] { flex: 1 1 200px; }
+  .btn-add { background: #1b3b2b; color: #fff; border: none; cursor: pointer; }
+
+  .filters { display: flex; gap: 8px; margin-bottom: 16px; }
+  .filters a { padding: 6px 12px; border-radius: 999px; background: #fff; border: 1px solid #c5d6cc; color: #1b3b2b; text-decoration: none; font-size: 14px; }
+  .filters a.active { background: #1b3b2b; color: #fff; border-color: #1b3b2b; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .card { background: #fff; border-left: 4px solid #15803d; border-radius: 8px; padding: 14px; }
+  .card.non-veg { border-left-color: #dc2626; }
+  .card h3 { margin: 4px 0; font-size: 16px; }
+  .card p { margin: 0 0 10px; color: #55685d; font-size: 14px; }
+  .meta { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; }
+  .actions { margin-top: 10px; padding-top: 8px; border-top: 1px solid #edf2ef; text-align: right; }
+  .del-link { color: #dc2626; font-size: 12px; text-decoration: none; font-weight: 600; }
+  .tag { font-size: 12px; font-weight: 700; }
+  .veg { color: #15803d; }
+  .non-veg { color: #dc2626; }
+</style>
+
+<header>
+  <h1>Velvet Roast Cafe</h1>
+  <p>Veg &amp; Non-Veg Menu</p>
+</header>
+
+<div class="wrap">
+  <form method="post" class="add-form">
+    {% csrf_token %}
+    <input type="text" name="name" placeholder="Item name" required>
+    <input type="number" step="0.01" name="price" placeholder="Price" required>
+    <select name="category">
+      <option value="veg">Veg</option>
+      <option value="non_veg">Non-Veg</option>
+    </select>
+    <input type="text" name="description" placeholder="Description (optional)">
+    <button type="submit" class="btn-add">Add</button>
+  </form>
+
+  <div class="filters">
+    <a href="?filter=all" class="{% if selected_filter == 'all' %}active{% endif %}">All ({{ all_count }})</a>
+    <a href="?filter=veg" class="{% if selected_filter == 'veg' %}active{% endif %}">Veg ({{ veg_count }})</a>
+    <a href="?filter=non_veg" class="{% if selected_filter == 'non_veg' %}active{% endif %}">Non-Veg ({{ non_veg_count }})</a>
+  </div>
+
+  <div class="grid">
+    {% for item in items %}
+      <div class="card {% if item.category == 'non_veg' %}non-veg{% endif %}">
+        <span class="tag {% if item.category == 'non_veg' %}non-veg{% else %}veg{% endif %}">
+          {% if item.category == 'non_veg' %}Non-Veg{% else %}Veg{% endif %}
+        </span>
+        <h3>{{ item.name }}</h3>
+        {% if item.description %}<p>{{ item.description }}</p>{% endif %}
+        <div class="meta">
+          <span>₹{{ item.price }}</span>
+          <span class="{% if item.is_available %}veg{% else %}non-veg{% endif %}">
+            {% if item.is_available %}Available{% else %}Sold out{% endif %}
+          </span>
+        </div>
+        <div class="actions">
+          <a href="{% url 'cafe:item_delete' item.pk %}" class="del-link">Delete</a>
+        </div>
+      </div>
+    {% empty %}
+      <p>No items yet.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

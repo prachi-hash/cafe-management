@@ -1,0 +1,16 @@
+{% extends "cafe/base.html" %}
+{% block title %}Delete Item{% endblock %}
+
+{% block content %}
+<div class="wrap">
+  <h2>Delete "{{ item.name }}"?</h2>
+  <p>This will permanently remove it from the menu.</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit" style="background:#dc2626;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;">
+      Yes, Delete
+    </button>
+    <a href="{% url 'cafe:item_list' %}" style="margin-left:10px;">Cancel</a>
+  </form>
+</div>
+{% endblock %}
